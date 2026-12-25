@@ -258,6 +258,20 @@ batch over identical logic without it; `redeem` with EIP-712 + ecrecover costs
 about 76k gas. Contract sizes: `Shop` 11.3 KB, `ShopFactory` 12.3 KB runtime
 (EIP-170 limit 24 KB).
 
+## How it was built
+
+**1. The library.** [`ingots/till`](ingots/till) came first: a budget that opens with the payment, goes down with each purchase and must end at exactly zero.
+
+**2. A shop that depends on it.** [`ingots/shop`](ingots/shop) puts the library to real use, with passes, escrow and refunds. [`ingots/naive`](ingots/naive) is the same idea with the bug left in, so the attack can be shown working on one and failing on the other.
+
+**3. Tests in Fe.** Unit tests were followed by random batches of purchases and by programs that *must not* compile. Those last ones check that the compiler really does refuse unsafe code.
+
+**4. Real bytecode.** End-to-end tests run the compiled contracts on a local chain with separate accounts, using the same scripts that deploy and verify them.
+
+**5. The app.** The checkout, door check-in and attack lab were built last, with a wallet created on the device so that nobody needs to install one.
+
+**6. Sepolia.** After deployment, the lab was changed to restock itself, because each visitor's attack emptied the vulnerable shop for the next one.
+
 ## Limitations
 
 - Fe is pre-production and this code is unaudited. Testnet only.
